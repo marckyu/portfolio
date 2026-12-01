@@ -1,6 +1,6 @@
 import { useState, lazy, Suspense, useEffect } from "react";
 import { motion, type Variants } from "framer-motion";
-import { ArrowDown, Globe, Gamepad2, Image as ImageIcon, Wifi, Battery, Signal } from "lucide-react";
+import { ArrowDown, Globe, Gamepad2, Image as ImageIcon } from "lucide-react";
 import { site } from "../../data/site";
 import { portraits } from "../../data/portraits";
 import { Button } from "../ui/Button";
@@ -23,30 +23,16 @@ export default function Hero() {
   const { density } = usePortfolioTheme();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [showPortraits, setShowPortraits] = useState(false);
-  const [time, setTime] = useState("");
 
   const isCompact = density === "compact";
 
   useEffect(() => {
     const timer = setTimeout(() => setShowPortraits(true), 300);
-    const interval = setInterval(() => {
-      setTime(new Date().toLocaleTimeString("en-US", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit" }));
-    }, 1000);
-    return () => { clearTimeout(timer); clearInterval(interval); };
+    return () => clearTimeout(timer);
   }, []);
 
   return (
     <section className="relative min-h-screen flex flex-col justify-center pt-24 pb-32 overflow-hidden">
-      {/* Android 16 Status Bar */}
-      <div className="absolute top-0 inset-x-0 h-10 flex items-center justify-between px-6 text-xs font-medium text-white/80 z-50 pointer-events-none">
-        <span>{time} • Manila</span>
-        <div className="flex items-center gap-1.5">
-          <Signal size={14} />
-          <Wifi size={14} />
-          <Battery size={16} />
-        </div>
-      </div>
-
       <div className="absolute inset-0 z-0 opacity-40 md:opacity-60">
         {showPortraits && <InfinitePortraits />}
         <div className="absolute inset-0 bg-[var(--bg-dim)] pointer-events-none transition-colors duration-500" />
