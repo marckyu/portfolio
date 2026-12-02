@@ -1,46 +1,57 @@
 @import "tailwindcss";
 
+/*
+  Typography rhythm: normal (serif) -> sans serif -> normal (serif).
+  Headings and reading text use the serif; interface chrome (nav, buttons,
+  labels, form fields, uppercase tags) uses the sans serif.
+*/
 @theme {
-  --color-ink: #0a0a0f;
-  --color-surface: #0f0f16;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-muted: #9aa0b4;
-  --color-accent-blue: #4f8cff;
-  --color-accent-violet: #8b5cf6;
+  --color-ink: #0e1117;
+  --color-surface: #141820;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-muted: #a9adb8;
+  --color-accent-blue: #9db8d9;
+  --color-accent-violet: #c7b299;
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
   color-scheme: dark;
 
-  --bg-1: #0a0a0f;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  /* Neutral, slightly warm dark. No pure black / pure white (less glare). */
+  --bg-1: #111214;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.22);
 
-  --text-0: #e6e6f0;
-  --text-1: #b9b9c9;
+  --text-0: #ece9e2;
+  --text-1: #b8b4ab;
 
-  --accent-blue: #4f8cff;
-  --accent-violet: #8b5cf6;
-  --accent-glow-blue: rgba(79, 140, 255, 0.35);
-  --accent-glow-violet: rgba(139, 92, 246, 0.35);
+  --accent-blue: #9db8d9;
+  --accent-violet: #c7b299;
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-full: 999px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-full: 0px;
 
-  --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.55), 0 2px 8px -4px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 25px 60px -20px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 28px -18px rgba(0, 0, 0, 0.6);
+  --shadow-elevated: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-med: 250ms;
-  --dur-slow: 400ms;
+  /* Animate UI curves (ease.out, ease.soft, ease.color) and durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-color: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 180ms;
+  --dur-med: 260ms;
+  --dur-slow: 420ms;
 
-  --marquee-duration: 40s;
+  --marquee-duration: 50s;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @keyframes marquee {
@@ -58,15 +69,63 @@
   100% { transform: translate3d(-33.333%, 0, 0); }
 }
 
-
 .gpu-accelerated {
   transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .offscreen-section {
   content-visibility: auto;
   contain-intrinsic-size: 1px 1000px;
+}
+
+/* Dark circular falloff with a gentle, neutral lift at the center. */
+.app-bg {
+  --_base: var(--md-surface, #111214);
+  background-color: var(--_base);
+  background-image: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--_base) 90%, #777a7e) 0%,
+    color-mix(in srgb, var(--_base) 96%, #4a4c50) 38%,
+    var(--_base) 68%,
+    color-mix(in srgb, var(--_base) 82%, black) 100%
+  );
+  background-attachment: fixed;
+}
+@media (pointer: coarse) {
+  .app-bg { background-attachment: scroll; }
+}
+
+/* Solid surface for sheets. No frosted blur. */
+.adaptive-glass {
+  background-color: rgb(18 21 28 / 96%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+/* Dark navigation bar: near-solid dark surface so links and icons always have
+   strong contrast, whatever scrolls underneath. */
+.nav-dark {
+  background-color: rgb(12 14 17 / 97%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 8px 24px -18px rgb(0 0 0 / 75%);
+}
+
+.quick-settings-dock { bottom: calc(6rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .quick-settings-dock { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+
+/* Preserve native vertical scrolling in every scrollable sheet and panel. */
+[class*="overflow-y-auto"],
+[class*="overflow-y-scroll"] {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+}
+
+[class*="overflow-x-auto"],
+[class*="overflow-x-scroll"] {
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
 }
 
 @layer base {
@@ -80,98 +139,82 @@
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-    background:
-      radial-gradient(1200px 800px at 15% -10%, rgba(79, 140, 255, 0.12), transparent 60%),
-      radial-gradient(1000px 700px at 90% 10%, rgba(139, 92, 246, 0.1), transparent 60%),
-      var(--bg-1);
+    background-color: var(--bg-1);
     color: var(--text-0);
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    body, p, h1, h2, h3, h4, span, div {
-      cursor: url('/cursor.svg') 16 16, auto !important;
-    }
-    a, button, [role="button"], input[type="submit"] {
-      cursor: url('/cursor-pointer.svg') 20 20, pointer !important;
-    }
-    input[type="text"], input[type="email"], textarea {
-      cursor: text !important;
-    }
+  /* Sans serif: interface chrome. */
+  button,
+  nav,
+  nav *,
+  label,
+  input,
+  textarea,
+  select,
+  kbd,
+  [role="button"],
+  [role="tab"],
+  [class*="uppercase"],
+  [class*="tracking-wide"],
+  [class*="tracking-wider"],
+  [class*="tracking-widest"] {
+    font-family: var(--font-sans);
   }
 
+  /* Normal (serif): headings. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  /* Keep interfaces square and restrained, including utility-class components. */
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
   }
 
   ::selection {
-    background: rgba(79, 140, 255, 0.35);
-    color: #fff;
+    background: rgba(157, 184, 217, 0.35);
+    color: var(--text-0);
   }
 
   @media (pointer: fine) {
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: var(--bg-1); }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.14);
       border: 2px solid var(--bg-1);
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
   }
   @supports (scrollbar-color: auto) and (not selector(::-webkit-scrollbar)) {
-    html { scrollbar-color: rgba(255, 255, 255, 0.18) var(--bg-1); scrollbar-width: thin; }
+    html { scrollbar-color: rgba(255, 255, 255, 0.24) var(--bg-1); scrollbar-width: thin; }
   }
 
   :focus-visible {
     outline: 2px solid var(--accent-blue);
     outline-offset: 3px;
-    border-radius: var(--radius-sm);
   }
   button:focus:not(:focus-visible),
   a:focus:not(:focus-visible) {
     outline: none;
   }
 
-  /* Keep glass effects light on touch GPUs while retaining a soft blur. */
   @media (pointer: coarse) {
-    .backdrop-blur-sm,
-    .backdrop-blur,
-    .backdrop-blur-md,
-    .backdrop-blur-lg,
-    .backdrop-blur-xl,
-    .backdrop-blur-2xl,
-    .backdrop-blur-3xl {
-      backdrop-filter: blur(6px) !important;
-      -webkit-backdrop-filter: blur(6px) !important;
-    }
-
-    .glass {
-      backdrop-filter: blur(6px) saturate(115%);
-      -webkit-backdrop-filter: blur(6px) saturate(115%);
-    }
-
     .lightbox-backdrop {
-      backdrop-filter: blur(8px) saturate(110%);
-      -webkit-backdrop-filter: blur(8px) saturate(110%);
-    }
-
-    .adaptive-glass {
-      background-color: rgb(2 6 23 / 88%) !important;
-      backdrop-filter: blur(12px) saturate(120%) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(120%) !important;
-    }
-  }
-
-  @media (pointer: fine) {
-    .adaptive-glass {
-      background-color: rgb(2 6 23 / 75%) !important;
-      backdrop-filter: blur(24px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
   }
 
@@ -188,60 +231,36 @@
 }
 
 @layer components {
+  /* Flat panel with a hairline border. Hover only shifts the border. */
   .glass {
     position: relative;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+    background: var(--md-surface-container, rgba(22, 26, 35, 0.92));
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
     box-shadow: var(--shadow-card);
     transition:
-      border-color var(--dur-med) var(--ease-out),
-      box-shadow var(--dur-med) var(--ease-out),
-      transform var(--dur-med) var(--ease-out);
+      border-color var(--dur-med) var(--ease-color),
+      background-color var(--dur-med) var(--ease-color),
+      box-shadow var(--dur-med) var(--ease-soft);
   }
 
   .glass:hover {
     border-color: var(--border-strong);
-    box-shadow: var(--shadow-elevated), 0 0 32px rgb(79 140 255 / 0.12);
-  }
-
-  .glass::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(140deg, var(--accent-blue), transparent 40%, transparent 60%, var(--accent-violet));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity var(--dur-med) var(--ease-out);
-    pointer-events: none;
-  }
-  .glass:hover::after,
-  .glass:focus-within::after {
-    opacity: 0.6;
+    box-shadow: var(--shadow-elevated);
   }
 
   .bg-accent-gradient {
-    background-image: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+    background-image: none;
+    background-color: var(--accent-blue);
   }
   .text-accent-gradient,
   .text-gradient {
-    background-image: linear-gradient(135deg, #7fb0ff, #b79cff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    background-image: none;
+    color: var(--accent-blue);
   }
 
-  .glow-blue {
-    box-shadow: 0 0 0 1px rgba(79, 140, 255, 0.35), 0 0 40px -10px var(--accent-glow-blue);
-  }
+  .glow-blue,
   .glow-violet {
-    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 40px -10px var(--accent-glow-violet);
+    box-shadow: 0 0 0 1px var(--border-strong);
   }
 
   .marquee {
@@ -269,17 +288,17 @@
   .portrait-card {
     transform-origin: center;
     transform: rotate(var(--rotation, 0deg)) translateY(var(--offset, 0px));
-    transition: transform var(--dur-med) var(--ease-out);
+    transition: transform var(--dur-slow) var(--ease-out);
   }
   .portrait-card:hover {
-    transform: rotate(0deg) translateY(0) scale(1.02);
+    transform: rotate(0deg) translateY(0) scale(1.01);
     z-index: 2;
   }
 
   .lightbox-backdrop {
-    background: rgba(4, 4, 8, 0.82);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    background: rgba(8, 9, 12, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   .lightbox-caption {
     color: var(--text-1);
@@ -321,7 +340,7 @@
 }
 
 section {
-  scroll-margin-top: 120px; 
+  scroll-margin-top: 120px;
 }
 
 .cyber-scanline {
@@ -329,10 +348,9 @@ section {
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: linear-gradient(to right, transparent, rgba(79, 140, 255, 0.5), transparent);
-  box-shadow: 0 0 20px rgba(79, 140, 255, 0.5);
-  animation: scanline 3s linear infinite;
+  height: 1px;
+  background: rgba(157, 184, 217, 0.35);
+  animation: scanline 6s linear infinite;
   z-index: 50;
   pointer-events: none;
 }
@@ -344,13 +362,34 @@ section {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 .flex.w-max.paused {
   animation-play-state: paused !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Global de-"AI" pass. Unlayered on purpose so it beats utility classes */
+/* used across every component without editing each file.              */
+/* ------------------------------------------------------------------ */
+
+/* Keep display type and accents simple and readable. */
+.bg-clip-text {
+  background-image: none !important;
+  color: var(--md-primary, var(--accent-blue)) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* 3. No neon glow shadows. */
+[class*="shadow-[0_0_"] {
+  box-shadow: none !important;
+}
+
+/* 4. Soften pure white text to reduce glare on dark backgrounds. */
+.text-white {
+  color: var(--text-0);
 }

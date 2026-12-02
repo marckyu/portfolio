@@ -22,7 +22,7 @@ function HobbyLightbox({ images, initialIndex, onClose }: { images: string[], in
       <div className="relative w-full max-w-5xl aspect-video flex items-center justify-center" onClick={e => e.stopPropagation()}>
         <AnimatePresence mode="wait">
           <motion.img
-            key={index} src={images[index]} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+            key={index} src={images[index]} decoding="async" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
             className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl" alt="Hobby zoom"
           />
         </AnimatePresence>
@@ -73,7 +73,7 @@ function HobbyCard({ hobby, index }: { hobby: Hobby; index: number }) {
         >
           <AnimatePresence initial={false} mode="wait">
             <motion.img
-              key={photoIndex} src={hobby.images[photoIndex]} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+              key={photoIndex} src={hobby.images[photoIndex]} decoding="async" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
               className="w-full h-full object-cover" alt={hobby.title}
             />
           </AnimatePresence>

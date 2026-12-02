@@ -5,14 +5,14 @@ import { usePortfolioTheme } from "../../context/usePortfolioTheme";
 import { THEMES } from "../../config/portfolioWidgets";
 import type { ThemeId, DensityMode, DimmingMode } from "../../config/portfolioWidgets";
 
-const SPRING = { type: "spring", stiffness: 420, damping: 26, mass: 0.8 } as const;
+const SPRING = { type: "spring", stiffness: 440, damping: 32, mass: 0.75 } as const;
 
 export default function ThemeDock() {
   const { themeId, setThemeId, density, setDensity, dimming, setDimming, applyPreset, reset } = usePortfolioTheme();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[9999] flex flex-col items-end">
+    <div className="quick-settings-dock fixed right-4 md:right-6 z-[9999] flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -20,7 +20,7 @@ export default function ThemeDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={SPRING}
-            className="mb-4 w-[340px] max-w-[calc(100vw-3rem)] bg-[var(--md-surface-container)] border border-[var(--md-outline)] rounded-[28px] shadow-2xl overflow-hidden"
+            className="adaptive-glass mb-4 w-[340px] max-w-[calc(100vw-3rem)] rounded-[28px] shadow-2xl overflow-hidden"
             style={{ transform: "translate3d(0,0,0)", willChange: "transform" }}
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--md-outline)] bg-[var(--md-surface-container-high)]">
@@ -33,7 +33,7 @@ export default function ThemeDock() {
               </button>
             </div>
 
-            <div className="p-4 flex flex-col gap-5 max-h-[70vh] overflow-y-auto custom-scrollbar">
+            <div className="p-4 flex flex-col gap-5 max-h-[70vh] overflow-y-auto custom-scrollbar" style={{ maxHeight: "calc(70dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))", touchAction: "pan-y" }}>
               <div>
                 <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3 px-1 flex items-center gap-1">
                   <Sparkles size={14} className="text-[var(--md-tertiary)]" /> Smart Vibes
@@ -122,7 +122,7 @@ export default function ThemeDock() {
         layoutId="m3-settings-pill"
         onClick={() => setIsOpen(!isOpen)}
         whileTap={{ scale: 0.92 }}
-        className="relative group flex items-center justify-center w-14 h-14 rounded-[20px] bg-[var(--md-surface-container-high)] border border-[var(--md-outline)] shadow-2xl text-white outline-none"
+            className="adaptive-glass relative group flex items-center justify-center w-14 h-14 rounded-[20px] shadow-2xl text-white outline-none"
       >
         <span className="absolute top-1 right-1 w-3 h-3 bg-[var(--md-primary)] rounded-full animate-ping opacity-75" />
         <span className="absolute top-1 right-1 w-3 h-3 bg-[var(--md-primary)] rounded-full" />

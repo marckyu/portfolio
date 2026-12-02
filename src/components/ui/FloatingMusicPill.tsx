@@ -24,8 +24,7 @@ function ProgressBar({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement 
 
   return (
     <div 
-      className="mt-2 group cursor-pointer w-full" 
-      style={{ touchAction: 'none' }}
+      className="mt-2 group cursor-pointer w-full touch-pan-y"
       onClick={(e) => e.stopPropagation()} // <-- PARA HINDI MAG-MINIMIZE PAG PININDOT ANG PROGRESS BAR
     >
       <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
@@ -119,7 +118,7 @@ export default function FloatingMusicPill({ isCompact }: { isCompact: boolean })
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={SPRING}
-            className="flex items-center justify-between p-2 pr-3 rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-lg cursor-pointer w-full max-w-sm gpu-accelerated"
+            className="adaptive-glass flex items-center justify-between p-2 pr-3 rounded-full shadow-lg cursor-pointer w-full max-w-sm gpu-accelerated"
             onClick={() => setIsExpanded(true)}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -146,11 +145,11 @@ export default function FloatingMusicPill({ isCompact }: { isCompact: boolean })
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={SPRING}
             onClick={() => setIsExpanded(false)} // <-- MINIMIZE WHEN TAPPING THE CARD (EXCEPT BUTTONS)
-            className="flex flex-col w-full max-w-sm rounded-[28px] bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-2xl overflow-hidden gpu-accelerated cursor-pointer"
+            className="adaptive-glass relative flex flex-col w-full max-w-sm rounded-[28px] shadow-2xl overflow-hidden gpu-accelerated cursor-pointer"
           >
             <div 
-              className="absolute inset-0 opacity-20 pointer-events-none" 
-              style={{ background: `radial-gradient(circle at top left, ${currentAlbum.accentColor}, transparent 70%)` }} 
+              className="absolute inset-0 opacity-[0.12] pointer-events-none" 
+              style={{ background: `radial-gradient(ellipse at top left, ${currentAlbum.accentColor} 0%, transparent 62%)` }} 
             />
 
             {/* HEADER */}

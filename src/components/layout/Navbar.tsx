@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, memo } from "react";
-import { motion, AnimatePresence, LayoutGroup, useDragControls } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup, useDragControls, type Variants } from "framer-motion";
 import { User, Code2, Mail, Layers, Briefcase, Menu, X, Search, Camera } from "lucide-react";
+import { spring, scale, transition as motionTransition } from "../../lib/motion";
 
 const LINKS = [
   { name: "About", href: "#about", icon: <User size={20} /> },
@@ -12,23 +13,33 @@ const LINKS = [
 ];
 const SECTION_IDS = LINKS.map((link) => link.href.slice(1));
 
+// Icons carry the hover motion; the button itself never moves, so the pointer target stays put.
+const ICON_MOTION = "transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]";
+
+// The mobile menu is a list, so its rows arrive in sequence (total stagger stays under 0.3s).
+const listVariants: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.045, delayChildren: 0.14 } },
+};
+const rowVariants: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { opacity: motionTransition.reveal, y: spring.entrance } },
+};
+
 const BrandLogo = memo(() => (
   <a href="#top" className="relative flex items-center gap-2.5 px-4 h-full group outline-none" aria-label="Home">
-    <span className="text-xl font-bold text-white transition-transform duration-300 group-hover:scale-105 will-change-transform">
+    <span className="text-xl font-bold text-white transition-colors duration-200 group-hover:text-[var(--md-primary)]">
       JM<span className="text-[var(--md-primary)]">.</span>
     </span>
-    <div className="relative flex h-2 w-2 items-center justify-center">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--md-primary)] opacity-60"></span>
-      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--md-primary)] shadow-[0_0_8px_var(--md-primary)]"></span>
-    </div>
+    <span aria-hidden className="inline-flex h-1.5 w-1.5 bg-[var(--md-primary)]" />
   </a>
 ));
 BrandLogo.displayName = "BrandLogo";
 
 const ActionButton = memo(() => (
-  <a href="https://github.com/marckyu" target="_blank" rel="noreferrer" aria-label="View Source Code" className="relative flex items-center justify-center w-10 h-10 mr-1.5 rounded-full bg-[var(--md-surface-container-high)] border border-[var(--md-outline)] text-gray-400 hover:text-[var(--md-primary)] hover:border-[var(--md-primary)]/50 active:scale-95 transition-all duration-300">
-    <Code2 size={18} />
-  </a>
+  <motion.a href="https://github.com/marckyu" target="_blank" rel="noreferrer" aria-label="View Source Code" initial={{ transform: "scale(1)" }} whileTap={{ transform: `scale(${scale.press})` }} transition={spring.press} className="group relative flex items-center justify-center w-10 h-10 mr-1.5 rounded-full bg-white/[0.06] border border-white/25 text-[var(--text-0)] hover:bg-white/15 hover:border-[var(--md-primary)] transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]">
+    <Code2 size={18} className={`${ICON_MOTION} group-hover:scale-110 group-hover:-rotate-6`} />
+  </motion.a>
 ));
 ActionButton.displayName = "ActionButton";
 
@@ -99,8 +110,8 @@ export default function Navbar() {
   return (
     <>
       {/* DESKTOP NAVBAR */}
-      <div className="fixed top-6 inset-x-0 z-[999] hidden lg:flex justify-center px-4 pointer-events-none">
-        <nav aria-label="Primary navigation" className="pointer-events-auto flex items-center justify-between w-full max-w-[800px] h-[64px] p-2 rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-2xl relative overflow-hidden backdrop-blur-lg">
+      <div className="fixed inset-x-0 z-[999] hidden lg:flex justify-center px-4 pointer-events-none" style={{ top: "max(1.5rem, env(safe-area-inset-top))" }}>
+        <nav aria-label="Primary navigation" className="nav-dark pointer-events-auto flex items-center justify-between w-full max-w-[800px] h-[64px] p-2 rounded-full relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--md-primary)]/40 to-transparent" />
           <BrandLogo />
 
@@ -109,8 +120,8 @@ export default function Navbar() {
               {LINKS.map((link) => {
                 const isActive = activeSection === link.href.replace("#", "");
                 return (
-                  <a key={link.name} href={link.href} aria-current={isActive ? "location" : undefined} className={`relative flex items-center justify-center px-4 h-full text-sm font-medium tracking-wide rounded-full outline-none transition-colors duration-300 ${isActive ? "text-[var(--md-on-primary-container)]" : "text-gray-400 hover:text-white"}`}>
-                    {isActive && <motion.div layoutId="desktop-nav-pill" className="absolute inset-0 bg-[var(--md-primary-container)] rounded-full" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
+                  <a key={link.name} href={link.href} aria-current={isActive ? "location" : undefined} className={`relative flex items-center justify-center px-4 h-full text-sm font-medium tracking-wide rounded-full outline-none border transition-[color,background-color,border-color] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${isActive ? "text-[var(--md-on-primary-container)] border-[var(--md-primary)]/70" : "text-[var(--text-0)] border-white/20 bg-white/[0.06] hover:bg-white/15 hover:border-white/40"}`}>
+                    {isActive && <motion.div layoutId="desktop-nav-pill" className="absolute inset-0 bg-[var(--md-primary-container)] rounded-full" transition={spring.selection} />}
                     <span className="relative z-10">{link.name}</span>
                   </a>
                 );
@@ -119,23 +130,23 @@ export default function Navbar() {
           </LayoutGroup>
 
           <div className="flex items-center gap-1">
-            <button type="button" onClick={openCommandMenu} aria-label="Open command menu" className="flex items-center justify-center w-10 h-10 rounded-full text-gray-400 hover:text-white hover:bg-white/5 transition-colors outline-none">
-              <Search size={18} />
-            </button>
+            <motion.button type="button" onClick={openCommandMenu} aria-label="Open command menu" initial={{ transform: "scale(1)" }} whileTap={{ transform: `scale(${scale.press})` }} transition={spring.press} className="group flex items-center justify-center w-10 h-10 rounded-full text-[var(--text-0)] border border-white/25 bg-white/[0.06] hover:bg-white/15 hover:border-white/45 transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] outline-none">
+              <Search size={18} className={`${ICON_MOTION} group-hover:scale-110 group-hover:-rotate-12`} />
+            </motion.button>
             <ActionButton />
           </div>
         </nav>
       </div>
 
       {/* MOBILE NAVBAR (BOTTOM) - Compact */}
-      <div className="fixed bottom-4 inset-x-0 z-[999] flex lg:hidden justify-center px-4 pointer-events-none" style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}>
-        <nav aria-label="Mobile controls" className="pointer-events-auto flex items-center justify-between w-full max-w-[340px] h-[56px] px-2 rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-2xl backdrop-blur-lg">
+      <div className="fixed inset-x-0 z-[999] flex lg:hidden justify-center px-4 pointer-events-none" style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+        <nav aria-label="Mobile controls" className="nav-dark pointer-events-auto flex items-center justify-between w-full max-w-[340px] h-[56px] px-2 rounded-full">
           <BrandLogo />
           <div className="flex items-center gap-1">
-            <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={openCommandMenu} aria-label="Open command menu" className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--md-surface-container-high)] text-white">
+            <motion.button type="button" initial={{ transform: "scale(1)" }} whileTap={{ transform: `scale(${scale.press})` }} transition={spring.press} onClick={openCommandMenu} aria-label="Open command menu" className="flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.06] border border-white/25 text-[var(--text-0)]">
               <Search size={18} />
             </motion.button>
-            <motion.button ref={menuButtonRef} type="button" whileTap={{ scale: 0.9 }} onClick={handleOpenMobile} aria-label="Open navigation" aria-expanded={isMobileOpen} aria-controls="mobile-navigation-sheet" className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+            <motion.button ref={menuButtonRef} type="button" initial={{ transform: "scale(1)" }} whileTap={{ transform: `scale(${scale.press})` }} transition={spring.press} onClick={handleOpenMobile} aria-label="Open navigation" aria-expanded={isMobileOpen} aria-controls="mobile-navigation-sheet" className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--md-primary-container)] border border-[var(--md-primary)]/70 text-[var(--md-on-primary-container)]">
               {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
             </motion.button>
           </div>
@@ -146,15 +157,15 @@ export default function Navbar() {
       <AnimatePresence>
         {isMobileOpen && (
           <>
-            <motion.button type="button" aria-label="Close navigation" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsMobileOpen(false)} className="fixed inset-0 z-[1000] border-0 bg-black/60 p-0 backdrop-blur-md lg:hidden" />
+            <motion.button type="button" aria-label="Close navigation" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: motionTransition.overlay }} exit={{ opacity: 0, transition: motionTransition.overlay }} onClick={() => setIsMobileOpen(false)} className="fixed inset-0 z-[1000] border-0 bg-black/60 p-0 backdrop-blur-md lg:hidden" />
             <motion.div
               ref={sheetRef}
               id="mobile-navigation-sheet"
               role="dialog"
               aria-modal="true"
               aria-labelledby="mobile-navigation-title"
-              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 26, stiffness: 420 }}
-              drag="y" dragControls={dragControls} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.8 }}
+              initial={{ opacity: 0, y: "100%" }} animate={{ opacity: 1, y: 0, transition: motionTransition.sheet }} exit={{ opacity: 0, y: "100%", transition: motionTransition.dismiss }}
+              drag="y" dragControls={dragControls} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.8 }} dragTransition={{ bounceStiffness: 300, bounceDamping: 35 }}
               dragListener={false}
               onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 500) setIsMobileOpen(false); }}
               onKeyDown={(event) => {
@@ -170,29 +181,31 @@ export default function Navbar() {
                   first?.focus();
                 }
               }}
-              className="fixed bottom-0 inset-x-0 z-[1001] flex max-h-[85vh] flex-col rounded-t-[32px] border-t border-[var(--md-outline)] bg-[var(--md-surface-container-high)] p-6 pb-12 backdrop-blur-xl lg:hidden"
-              style={{ maxHeight: "85dvh", paddingBottom: "max(3rem, env(safe-area-inset-bottom))" }}
+              className="adaptive-glass fixed bottom-0 inset-x-0 z-[1001] flex max-h-[85vh] flex-col rounded-t-[32px] border-t border-[var(--md-outline)] p-6 pb-12 lg:hidden"
+              style={{ maxHeight: "calc(85dvh - env(safe-area-inset-top))", paddingTop: "calc(1.5rem + env(safe-area-inset-top))", paddingBottom: "max(3rem, env(safe-area-inset-bottom))", touchAction: "pan-y" }}
             >
-              <div onPointerDown={(event) => dragControls.start(event)} className="w-full flex justify-center py-2 mb-4 touch-none cursor-grab active:cursor-grabbing">
+              <div onPointerDown={(event) => dragControls.start(event)} className="w-full flex justify-center py-2 mb-4 touch-pan-x cursor-grab active:cursor-grabbing">
                 <div className="w-12 h-1.5 rounded-full bg-white/20" />
               </div>
               <div className="flex justify-between items-center mb-8">
                 <h2 id="mobile-navigation-title" className="text-2xl font-bold text-white">Navigation</h2>
-                <button ref={closeButtonRef} type="button" onClick={() => setIsMobileOpen(false)} aria-label="Close navigation" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400">
+                <button ref={closeButtonRef} type="button" onClick={() => setIsMobileOpen(false)} aria-label="Close navigation" className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/25 flex items-center justify-center text-[var(--text-0)] transition-colors duration-200 hover:bg-white/15">
                   <X size={20} />
                 </button>
               </div>
-              <div className="flex flex-col gap-3 overflow-y-auto custom-scrollbar">
+              <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-3 overflow-y-auto custom-scrollbar">
                 {LINKS.map((link) => {
                   const isActive = activeSection === link.href.replace("#", "");
                   return (
-                  <a key={link.name} href={link.href} aria-current={isActive ? "location" : undefined} onClick={() => setIsMobileOpen(false)} className={`group flex items-center gap-4 w-full px-5 py-4 rounded-[20px] border transition-all duration-300 ${isActive ? "bg-[var(--md-primary-container)] border-[var(--md-primary)]/30 text-[var(--md-on-primary-container)]" : "bg-[var(--md-surface)] border-[var(--md-outline)] text-gray-300"}`}>
-                      <span className={`p-2 rounded-xl ${isActive ? "bg-[var(--md-primary)]/20" : "bg-white/5"}`}>{link.icon}</span>
+                  <motion.a key={link.name} href={link.href} aria-current={isActive ? "location" : undefined} onClick={() => setIsMobileOpen(false)} variants={rowVariants} whileTap={{ scale: scale.press }} className={`group flex items-center gap-4 w-full px-5 py-4 rounded-[20px] border transition-[background-color,border-color,color] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${isActive ? "bg-[var(--md-primary-container)] border-[var(--md-primary)]/30 text-[var(--md-on-primary-container)]" : "bg-[var(--md-surface)] border-[var(--md-outline)] text-gray-300"}`}>
+                      <span className={`p-2 rounded-xl ${isActive ? "bg-[var(--md-primary)]/20" : "bg-white/5"}`}>
+                        <span className={`block ${ICON_MOTION} group-hover:scale-110 group-hover:-rotate-6`}>{link.icon}</span>
+                      </span>
                       <span className="text-lg font-semibold">{link.name}</span>
-                    </a>
+                    </motion.a>
                   );
                 })}
-              </div>
+              </motion.div>
             </motion.div>
           </>
         )}

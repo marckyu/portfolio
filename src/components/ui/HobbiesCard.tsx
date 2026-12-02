@@ -51,7 +51,7 @@ export default function HobbiesCard({ isCompact = false, onTriggerPhotos }: Hobb
     <motion.div
       layout
       transition={SPRING}
-      style={{ transform: "translate3d(0,0,0)", willChange: "transform", touchAction: "pan-y" }}
+      style={{ transform: "translate3d(0,0,0)", touchAction: "pan-y" }}
       className="relative w-full rounded-3xl overflow-hidden bg-slate-950/70 border border-white/10 backdrop-blur-2xl shadow-lg"
     >
       {/* Header / Collapsed State */}

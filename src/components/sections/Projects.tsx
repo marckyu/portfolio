@@ -81,7 +81,7 @@ export default function Projects() {
                 className={`absolute inset-0 rounded-3xl border border-white/10 bg-[#0a0a10] shadow-2xl overflow-hidden flex flex-col ${isCenter ? "cursor-pointer" : ""}`}
               >
                 <div className="relative w-full h-[55%] border-b border-white/5">
-                  <img src={project.image} alt={project.name} className="w-full h-full object-cover object-top" />
+                  <img src={project.image} alt={project.name} decoding="async" className="w-full h-full object-cover object-top" />
                   {isCenter && (
                     <div className="absolute bottom-3 right-3">
                       <button className="flex items-center gap-1 px-4 py-2 bg-white text-black text-xs rounded-full font-semibold shadow-lg">

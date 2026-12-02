@@ -1,19 +1,23 @@
 import { useState, useRef } from "react";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup, useDragControls } from "framer-motion";
 import { X, MapPin, ExternalLink, ChevronLeft, ChevronRight, Maximize2, UploadCloud, Phone, Copy } from "lucide-react";
 import { cyclingMoments } from "../../data/cyclingMomentsData";
 import { hobbiesDeepDiveData } from "../../data/hobbiesDeepDiveData";
 import { carAccessoriesShops } from "../../data/carAccessoriesShopsData";
 
-const SPRING = { type: "spring", stiffness: 420, damping: 30, mass: 0.8 } as const;
+const SPRING = { type: "spring", stiffness: 440, damping: 32, mass: 0.75 } as const;
 
 // --- MODAL WRAPPER ---
 function DeepDiveModal({ isOpen, onClose, children }: { isOpen: boolean; onClose: () => void; children: React.ReactNode }) {
+  const dragControls = useDragControls();
   if (!isOpen) return null;
   return (
     <AnimatePresence>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" onClick={onClose}>
-        <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={SPRING} onClick={e => e.stopPropagation()} className="relative w-full max-w-5xl bg-[var(--md-surface-container)] border border-[var(--md-outline)] rounded-[32px] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col gpu-accelerated" style={{ transform: "translate3d(0,0,0)", willChange: "transform" }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 md:p-6" style={{ paddingTop: "calc(1rem + env(safe-area-inset-top))", paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }} onClick={onClose}>
+        <motion.div drag="y" dragListener={false} dragControls={dragControls} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.35} onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 600) onClose(); }} initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: 24 }} transition={SPRING} onClick={e => e.stopPropagation()} className="relative w-full max-w-5xl bg-[var(--md-surface-container)] border border-[var(--md-outline)] rounded-[32px] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col gpu-accelerated" style={{ transform: "translate3d(0,0,0)", willChange: "transform", maxHeight: "calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))" }}>
+          <div onPointerDown={(event) => dragControls.start(event)} className="absolute left-1/2 top-2 z-[60] -translate-x-1/2 rounded-full p-3 touch-pan-x cursor-grab active:cursor-grabbing" aria-label="Swipe down to close">
+            <div className="h-1.5 w-12 rounded-full bg-white/45 shadow-sm" />
+          </div>
           <button onClick={onClose} className="absolute top-4 right-4 z-50 p-2.5 rounded-full bg-[var(--md-surface-container-high)] text-white hover:bg-white/10 transition-colors">
             <X size={20} />
           </button>
@@ -52,6 +56,7 @@ function CyclingDeepDive() {
           <motion.img 
             key={`${current.id}-${currentImage}`} 
             src={currentImage} 
+            decoding="async"
             initial={{ opacity: 0, scale: 1.05 }} 
             animate={{ opacity: 1, scale: 1 }} 
             exit={{ opacity: 0 }} 
@@ -96,7 +101,6 @@ function CyclingDeepDive() {
         )}
       </div>
 
-      {/* RIGHT: Taglish Story Card */}
       <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col bg-[var(--md-surface-container)] overflow-y-auto custom-scrollbar" style={{ touchAction: "pan-y" }}>
         <AnimatePresence mode="wait">
           <motion.div 
@@ -138,7 +142,7 @@ function AutomotiveDeepDive() {
       {/* HEADER */}
       <div className="p-5 md:p-7 bg-[var(--md-surface-container-high)] border-b border-[var(--md-outline)] shrink-0 flex items-center gap-4">
         <div className="w-24 h-16 md:w-28 md:h-20 rounded-xl bg-white border border-white/10 overflow-hidden shrink-0 flex items-center justify-center p-1">
-          <img src={activeShop.image} alt={`${activeShop.name} logo`} className="w-full h-full object-contain" />
+          <img src={activeShop.image} alt={`${activeShop.name} logo`} decoding="async" className="w-full h-full object-contain" />
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl md:text-2xl font-bold text-white font-[Space_Grotesk]">{activeShop.name}</h2>
@@ -166,7 +170,7 @@ function AutomotiveDeepDive() {
               >
                 {isActive && <motion.span layoutId="shop-pin-tab" transition={SPRING} className="absolute inset-0 -z-10 rounded-2xl bg-[var(--md-primary-container)]" />}
                 <span className="w-14 h-10 rounded-lg overflow-hidden bg-white shrink-0 border border-white/10 p-0.5">
-                  <img src={shop.image} alt="" className="w-full h-full object-contain" />
+                  <img src={shop.image} alt="" decoding="async" className="w-full h-full object-contain" />
                 </span>
                 <span>{shop.name}</span>
               </motion.button>
@@ -228,6 +232,7 @@ function AutomotiveDeepDive() {
                 ))}
               </div>
             </div>
+          
           )}
 
           <div className="mb-8 flex-1">
@@ -272,7 +277,7 @@ function PhotographyDeepDive() {
         <div className="relative w-full md:w-3/5 h-1/2 md:h-full bg-black/50 flex flex-col shrink-0 group">
           <motion.div drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2} onDragEnd={handleDragEnd} className="w-full h-full cursor-grab active:cursor-grabbing relative" style={{ touchAction: "pan-y" }}>
             <AnimatePresence mode="wait">
-              <motion.img key={current.id} src={current.image} initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 w-full h-full object-cover" />
+              <motion.img key={current.id} src={current.image} alt={current.title} decoding="async" initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="absolute inset-0 w-full h-full object-cover" />
             </AnimatePresence>
           </motion.div>
 
@@ -299,7 +304,7 @@ function PhotographyDeepDive() {
           <div className="grid grid-cols-3 gap-2 mb-8">
             {photos.map((p, i) => (
               <button key={p.id} onClick={() => setActiveIndex(i)} className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${i === activeIndex ? "border-[var(--md-primary)] opacity-100" : "border-transparent opacity-50 hover:opacity-100"}`}>
-                <img src={p.image} className="w-full h-full object-cover" />
+                <img src={p.image} alt={p.title} decoding="async" className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -325,9 +330,9 @@ function PhotographyDeepDive() {
 
       <AnimatePresence>
         {(isFullScreen || uploadedPhoto) && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[20000] bg-black/95 flex items-center justify-center p-4 backdrop-blur-xl" onClick={() => { setIsFullScreen(false); if(uploadedPhoto) { setUploadedPhoto(null); } }}>
-            <button className="absolute top-6 right-6 p-3 rounded-full bg-white/10 text-white hover:bg-white/20"><X size={24} /></button>
-            <motion.img initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} src={uploadedPhoto || current.image} className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl" />
+          <motion.div drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.3} onDragEnd={(_, info) => { if (info.offset.y > 100 || info.velocity.y > 600) { setIsFullScreen(false); setUploadedPhoto(null); } }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[20000] bg-black/95 flex items-center justify-center p-4 backdrop-blur-xl" style={{ paddingTop: "calc(1rem + env(safe-area-inset-top))", paddingBottom: "calc(1rem + env(safe-area-inset-bottom))", touchAction: "pan-x" }} onClick={() => { setIsFullScreen(false); if(uploadedPhoto) { setUploadedPhoto(null); } }}>
+            <button className="absolute right-4 z-10 p-3 rounded-full bg-white/10 text-white hover:bg-white/20" style={{ top: "calc(1rem + env(safe-area-inset-top))" }}><X size={24} /></button>
+            <motion.img initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} src={uploadedPhoto || current.image} decoding="async" className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -360,9 +365,9 @@ export default function PersonalHobbiesSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
         {hobbies.map((hobby, index) => (
-          <motion.div key={hobby.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ ...SPRING, delay: index * 0.1 }} className="group relative flex flex-col w-full rounded-[28px] overflow-hidden bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-xl hover:border-[var(--md-primary)]/50 transition-colors gpu-accelerated" style={{ transform: "translate3d(0,0,0)", willChange: "transform" }}>
+          <motion.div key={hobby.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ ...SPRING, delay: index * 0.1 }} className="group relative flex flex-col w-full rounded-[28px] overflow-hidden bg-[var(--md-surface-container)] border border-[var(--md-outline)] shadow-xl hover:border-[var(--md-primary)]/50 transition-colors">
             <div className={`relative w-full aspect-[4/3] overflow-hidden ${hobby.id === "automotive" ? "bg-slate-950" : "bg-black/40"}`}>
-              <img src={hobby.img} alt={hobby.id === "automotive" ? "6RF Car Accessories logo" : hobby.title} className={`w-full h-full transition-transform duration-500 ${hobby.id === "automotive" ? "object-contain p-2 group-hover:scale-105" : "object-cover group-hover:scale-105"}`} />
+              <img src={hobby.img} alt={hobby.id === "automotive" ? "6RF Car Accessories logo" : hobby.title} decoding="async" className={`w-full h-full transition-transform duration-500 ${hobby.id === "automotive" ? "object-contain p-2 group-hover:scale-105" : "object-cover group-hover:scale-105"}`} />
               <div className="absolute top-4 left-4">
                 <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[var(--md-outline)] text-[10px] font-mono uppercase tracking-widest text-white">{hobby.tag}</span>
               </div>

@@ -23,7 +23,7 @@ function ShowcaseLightbox({ item, initialIndex, onClose }: { item: ShowcaseItem,
         <div className="relative w-full aspect-video md:aspect-auto md:h-[70vh] flex items-center justify-center bg-black/50 rounded-2xl overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.img
-              key={index} src={item.images[index]} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+              key={index} src={item.images[index]} decoding="async" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
               className="max-w-full max-h-full object-contain" alt={item.title}
             />
           </AnimatePresence>
@@ -78,7 +78,7 @@ function ShowcaseCard({ item, index }: { item: ShowcaseItem; index: number }) {
         >
           <AnimatePresence initial={false} mode="wait">
             <motion.img
-              key={photoIndex} src={item.images[photoIndex]} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+              key={photoIndex} src={item.images[photoIndex]} decoding="async" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
               className="w-full h-full object-cover" alt={item.title}
             />
           </AnimatePresence>

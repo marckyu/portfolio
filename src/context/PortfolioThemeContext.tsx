@@ -113,7 +113,7 @@ export function PortfolioThemeProvider({
     "--bg-dim": DIMMING_PRESETS[dimming],
 
     "--md-primary": theme.colors.primary,
-    "--md-primary-container": theme.colors.glassBg,
+    "--md-primary-container": `color-mix(in srgb, ${theme.colors.primary} 16%, transparent)`,
     "--md-on-primary-container": theme.colors.text,
     "--md-tertiary": theme.colors.secondary,
     "--md-surface": theme.colors.bg,
@@ -138,7 +138,7 @@ export function PortfolioThemeProvider({
     >
       <div
         style={style}
-        className="min-h-screen bg-[var(--md-surface)] transition-colors duration-300"
+        className="app-bg min-h-screen"
       >
         {children}
       </div>

@@ -73,7 +73,7 @@ export default function RefinedMusicPill({ isCompact }: { isCompact: boolean }) 
               <div className="flex justify-between items-start">
                 <div className="flex gap-3.5 items-center">
                   <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-800 border border-white/10">
-                    <img src={currentTrack.cover} className="w-full h-full object-cover" alt="" />
+                    <img src={currentTrack.cover} decoding="async" className="w-full h-full object-cover" alt="" />
                   </div>
                   <div className="flex flex-col">
                     <h3 className="text-[15px] font-semibold text-white tracking-tight">{currentTrack.title}</h3>
@@ -89,7 +89,7 @@ export default function RefinedMusicPill({ isCompact }: { isCompact: boolean }) 
                 </motion.button>
               </div>
 
-              <div className="mt-1 group cursor-pointer" style={{ touchAction: 'none' }}>
+              <div className="mt-1 group cursor-pointer touch-pan-y">
                 <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
                   <div 
                     className="h-full bg-white rounded-full transition-all" 
@@ -114,7 +114,7 @@ export default function RefinedMusicPill({ isCompact }: { isCompact: boolean }) 
                 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                 className="mt-2 p-2.5 rounded-2xl bg-white/5 border border-white/5 flex items-center gap-3"
               >
-                <img src={nextTrack.cover} className="w-10 h-10 rounded-xl object-cover" alt="" />
+                <img src={nextTrack.cover} decoding="async" className="w-10 h-10 rounded-xl object-cover" alt="" />
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">Up Next</p>
                   <p className="text-[13px] font-medium text-white truncate mt-0.5">{nextTrack.title}</p>
@@ -132,7 +132,7 @@ export default function RefinedMusicPill({ isCompact }: { isCompact: boolean }) 
               onClick={() => setExpanded(true)}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <img src={currentTrack.cover} className="w-10 h-10 rounded-full object-cover border border-white/10" alt="" />
+                <img src={currentTrack.cover} decoding="async" className="w-10 h-10 rounded-full object-cover border border-white/10" alt="" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[14px] font-semibold text-white truncate">{currentTrack.title}</span>
                   <span className="text-[12px] text-slate-400 truncate">{currentTrack.artist}</span>

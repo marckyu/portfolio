@@ -14,7 +14,7 @@ export default function GlassCard<T extends ElementType = "div">({
 }: GlassCardProps<T>) {
   const Tag = as || "div";
   return (
-    <Tag className={`glass rounded-3xl ${className}`} {...props}>
+    <Tag className={`glass ${className}`} {...props}>
       {children}
     </Tag>
   );

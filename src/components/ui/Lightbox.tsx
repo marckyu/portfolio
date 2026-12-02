@@ -249,6 +249,7 @@ export default function Lightbox({
                   <img
                     src={item.src}
                     alt={item.alt}
+                    decoding="async"
                     className="max-h-[85vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
                     onError={() =>
                       setFailedIndex(safeIndex)

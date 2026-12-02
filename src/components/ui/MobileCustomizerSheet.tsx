@@ -18,7 +18,8 @@ export default function MobileCustomizerSheet({ isOpen, onClose }: { isOpen: boo
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 inset-x-0 z-[2001] bg-[#0a0a10] border-t border-[var(--glass-border)] rounded-t-3xl p-6 shadow-2xl"
+            className="adaptive-glass fixed bottom-0 inset-x-0 z-[2001] border-t border-[var(--glass-border)] rounded-t-3xl p-6 shadow-2xl"
+            style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top))", paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))", maxHeight: "calc(100dvh - env(safe-area-inset-top))", overflowY: "auto", touchAction: "pan-y" }}
           >
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-[var(--text-main)] font-[Space_Grotesk]">Customize Experience</h2>

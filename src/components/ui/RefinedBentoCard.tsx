@@ -20,7 +20,7 @@ export default function RefinedBentoCard({ icon, title, summary, details, isComp
     <motion.div
       layout
       transition={SPRING}
-      style={{ transform: "translate3d(0,0,0)", willChange: "transform" }}
+      style={{ transform: "translate3d(0,0,0)" }}
       className="relative w-full rounded-3xl overflow-hidden bg-slate-950/65 border border-white/10 backdrop-blur-2xl shadow-lg"
     >
       <motion.div

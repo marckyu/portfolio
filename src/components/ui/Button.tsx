@@ -1,5 +1,6 @@
 import { forwardRef, type ReactNode } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
+import { spring, scale } from "../../lib/motion";
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
 
@@ -9,20 +10,25 @@ type ButtonProps = HTMLMotionProps<"a"> & {
 };
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-gradient-to-r from-[#4f8cff] to-[#7a5af8] text-white shadow-[0_0_20px_rgba(79,140,255,0.3)] hover:shadow-[0_0_30px_rgba(79,140,255,0.6)]",
-  secondary: "bg-white/5 border border-white/10 text-white hover:bg-white/10",
-  ghost: "text-gray-400 hover:text-white",
+  primary: "bg-[var(--md-primary)] text-[#10131a] hover:brightness-110",
+  secondary: "bg-transparent border border-[var(--md-outline)] text-[var(--text-0)] hover:bg-white/5 hover:border-white/30",
+  ghost: "text-[var(--text-1)] hover:text-[var(--text-0)]",
 };
 
 export const Button = forwardRef<HTMLAnchorElement, ButtonProps>(
   ({ className = "", variant = "primary", children, ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-medium transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4f8cff]";
+    // Colour changes are named and short (200ms); the press is the only motion.
+    const baseStyles =
+      "inline-flex items-center justify-center gap-2 px-6 py-3 font-medium font-sans tracking-wide " +
+      "transition-[background-color,border-color,color,filter] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)] " +
+      "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)]";
 
     return (
       <motion.a
         ref={ref}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+        initial={{ transform: "scale(1)" }}
+        whileTap={{ transform: `scale(${scale.press})` }}
+        transition={spring.press}
         className={`${baseStyles} ${variantStyles[variant]} ${className}`}
         {...props}
       >

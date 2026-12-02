@@ -72,10 +72,10 @@ export default function MyHobbiesModal() {
             {/* Stacked Photo Preview */}
             <div className="relative w-12 h-12 shrink-0">
               <div className="absolute top-0 right-0 w-9 h-9 rounded-xl overflow-hidden border border-white/20 rotate-6 group-hover:rotate-12 transition-transform duration-300">
-                <img src={hobbiesData[1].images[0]} className="w-full h-full object-cover opacity-60" alt="" />
+                <img src={hobbiesData[1].images[0]} decoding="async" className="w-full h-full object-cover opacity-60" alt="" />
               </div>
               <div className="absolute top-0 left-0 w-9 h-9 rounded-xl overflow-hidden border border-white/20 -rotate-6 group-hover:-rotate-12 transition-transform duration-300">
-                <img src={hobbiesData[0].images[0]} className="w-full h-full object-cover" alt="" />
+                <img src={hobbiesData[0].images[0]} decoding="async" className="w-full h-full object-cover" alt="" />
               </div>
             </div>
             
@@ -176,6 +176,7 @@ export default function MyHobbiesModal() {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3 }}
                             alt={activeHobby.title}
+                            decoding="async"
                             className={`w-full h-full object-cover cursor-pointer transition-all duration-300 ${isInspectMode ? "object-contain bg-black p-4" : ""}`}
                             onClick={() => setIsInspectMode(!isInspectMode)}
                           />

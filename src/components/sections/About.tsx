@@ -27,6 +27,7 @@ export default function About() {
                   key={currentIndex}
                   src={photos[currentIndex].src}
                   alt={photos[currentIndex].alt}
+                  decoding="async"
                   initial={{ opacity: 0, scale: 1.05 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -64,6 +65,7 @@ export default function About() {
                <img
                 src={photos[(currentIndex + 1) % photos.length].src} 
                 alt="Next photo"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
@@ -79,7 +81,7 @@ export default function About() {
             <h2 className="text-sm font-mono text-[#4f8cff] tracking-widest uppercase mb-4">
               About Me
             </h2>
-            <h3 className="text-3xl md:text-4xl font-bold font-[Space_Grotesk] text-white leading-tight mb-6">
+              <h3 className="text-3xl md:text-4xl font-bold font-[Space_Grotesk] text-white leading-tight mb-6">
               A working student learning to bridge hardware troubleshooting and modern software.
             </h3>
             <p className="text-gray-400 text-base leading-relaxed mb-6">
